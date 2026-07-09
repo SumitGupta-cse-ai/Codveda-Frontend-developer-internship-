@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interactive Sign-up Form</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#10151b; --surface:#171e26; --border:#262f3a; --text:#e8edf2; --muted:#8a97a6;
+    --teal:#2dd8c9; --lime:#8ee000; --red:#ff6b6b;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background: var(--bg); color: var(--text); font-family:'Inter',sans-serif;
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding: 32px 16px;
+  }
+  .card{
+    width:100%; max-width: 420px; background: var(--surface); border:1px solid var(--border);
+    border-radius:16px; padding: 36px 30px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6);
+  }
+  h1{ font-family:'Space Grotesk',sans-serif; font-size:1.5rem; margin-bottom:6px; }
+  .sub{ color:var(--muted); font-size:.92rem; margin-bottom: 26px; }
+  .field{ margin-bottom: 18px; position:relative; }
+  label{ display:block; font-size:.85rem; font-weight:500; margin-bottom:6px; color:var(--muted); }
+  input{
+    width:100%; background:#0f1419; border:1px solid var(--border); border-radius:9px;
+    padding: 12px 14px; color:var(--text); font-size:.95rem; font-family:inherit;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  input:focus{ outline:none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(45,216,201,.15); }
+  input.invalid{ border-color: var(--red); }
+  input.valid{ border-color: var(--lime); }
+  .msg{ font-size:.78rem; margin-top:6px; min-height: 16px; }
+  .msg.error{ color: var(--red); }
+  .msg.ok{ color: var(--lime); }
+  .strength{ height:4px; border-radius:3px; background:#262f3a; margin-top:8px; overflow:hidden; }
+  .strength-bar{ height:100%; width:0%; background: var(--red); transition: width .25s, background .25s; }
+  button{
+    width:100%; padding: 13px; border:none; border-radius:9px; background: var(--teal); color:#0a1210;
+    font-weight:700; font-size: .98rem; cursor:pointer; margin-top: 6px; transition: transform .15s, opacity .15s;
+  }
+  button:disabled{ opacity:.5; cursor:not-allowed; }
+  button:not(:disabled):hover{ transform: translateY(-1px); }
+  .success-box{
+    display:none; text-align:center; padding: 30px 10px;
+  }
+  .success-box.show{ display:block; }
+  .success-icon{ font-size: 2.6rem; margin-bottom: 12px; }
+  .success-box h2{ font-family:'Space Grotesk',sans-serif; margin-bottom:8px; }
+  .success-box p{ color:var(--muted); font-size:.92rem; }
+  .form-body.hide{ display:none; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="form-body" id="formBody">
+    <h1>Create your account</h1>
+    <p class="sub">Join Nimbus Notes — validation happens as you type.</p>
+
+    <form id="signupForm" novalidate>
+      <div class="field">
+        <label for="name">Full name</label>
+        <input type="text" id="name" placeholder="Jordan Lee" autocomplete="name">
+        <div class="msg" id="nameMsg"></div>
+      </div>
+
+      <div class="field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+        <div class="msg" id="emailMsg"></div>
+      </div>
+
+      <div class="field">
+        <label for="phone">Phone number</label>
+        <input type="tel" id="phone" placeholder="+91 98765 43210" autocomplete="tel">
+        <div class="msg" id="phoneMsg"></div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="At least 8 characters" autocomplete="new-password">
+        <div class="strength"><div class="strength-bar" id="strengthBar"></div></div>
+        <div class="msg" id="passwordMsg"></div>
+      </div>
+
+      <button type="submit" id="submitBtn" disabled>Create account</button>
+    </form>
+  </div>
+
+  <div class="success-box" id="successBox">
+    <div class="success-icon">✅</div>
+    <h2>You're all set!</h2>
+    <p>Your account has been created. A confirmation was sent to your inbox.</p>
+  </div>
+</div>
+
+<script>
+  const form = document.getElementById('signupForm');
+  const nameInput = document.getElementById('name');
+  const emailInput = document.getElementById('email');
+  const phoneInput = document.getElementById('phone');
+  const passwordInput = document.getElementById('password');
+  const submitBtn = document.getElementById('submitBtn');
+  const strengthBar = document.getElementById('strengthBar');
+
+  const state = { name:false, email:false, phone:false, password:false };
+
+  function setMsg(id, text, ok){
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = 'msg ' + (text === '' ? '' : (ok ? 'ok' : 'error'));
+  }
+
+  function markInput(input, ok){
+    input.classList.remove('valid','invalid');
+    if(input.value.trim() !== ''){
+      input.classList.add(ok ? 'valid' : 'invalid');
+    }
+  }
+
+  function updateSubmit(){
+    submitBtn.disabled = !(state.name && state.email && state.phone && state.password);
+  }
+
+  // Name validation: required, at least 2 words or 2+ characters
+  nameInput.addEventListener('input', () => {
+    const v = nameInput.value.trim();
+    const ok = v.length >= 2;
+    state.name = ok;
+    markInput(nameInput, ok);
+    setMsg('nameMsg', v === '' ? '' : (ok ? 'Looks good.' : 'Enter your full name.'), ok);
+    updateSubmit();
+  });
+
+  // Email validation: standard pattern
+  emailInput.addEventListener('input', () => {
+    const v = emailInput.value.trim();
+    const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const ok = pattern.test(v);
+    state.email = ok;
+    markInput(emailInput, ok);
+    setMsg('emailMsg', v === '' ? '' : (ok ? 'Valid email address.' : 'Enter a valid email address.'), ok);
+    updateSubmit();
+  });
+
+  // Phone validation: digits, spaces, +, - allowed, 7-15 digits total
+  phoneInput.addEventListener('input', () => {
+    const v = phoneInput.value.trim();
+    const digits = v.replace(/[^0-9]/g, '');
+    const ok = digits.length >= 7 && digits.length <= 15;
+    state.phone = ok;
+    markInput(phoneInput, ok);
+    setMsg('phoneMsg', v === '' ? '' : (ok ? 'Valid phone number.' : 'Enter a valid phone number (7-15 digits).'), ok);
+    updateSubmit();
+  });
+
+  // Password validation + strength meter
+  passwordInput.addEventListener('input', () => {
+    const v = passwordInput.value;
+    const lengthOk = v.length >= 8;
+    const hasUpper = /[A-Z]/.test(v);
+    const hasNumber = /[0-9]/.test(v);
+    const hasSpecial = /[^A-Za-z0-9]/.test(v);
+
+    let score = 0;
+    if(lengthOk) score++;
+    if(hasUpper) score++;
+    if(hasNumber) score++;
+    if(hasSpecial) score++;
+
+    const pct = (score / 4) * 100;
+    strengthBar.style.width = pct + '%';
+    strengthBar.style.background = score <= 1 ? 'var(--red)' : score <= 2 ? '#febc2e' : 'var(--lime)';
+
+    const ok = lengthOk && (hasUpper || hasNumber); // reasonable minimum
+    state.password = ok;
+    markInput(passwordInput, ok);
+
+    let label = '';
+    if(v === ''){ label = ''; }
+    else if(score <= 1){ label = 'Weak — add a number or uppercase letter.'; }
+    else if(score <= 2){ label = 'Okay — consider adding a symbol.'; }
+    else { label = 'Strong password.'; }
+    setMsg('passwordMsg', label, ok);
+    updateSubmit();
+  });
+
+  // Blur events: re-validate and show message even if user tabs away empty
+  [nameInput, emailInput, phoneInput, passwordInput].forEach(input => {
+    input.addEventListener('blur', () => {
+      if(input.value.trim() === ''){
+        input.classList.remove('valid');
+        input.classList.add('invalid');
+      }
+    });
+    input.addEventListener('focus', () => {
+      if(input.value.trim() === ''){
+        input.classList.remove('invalid');
+      }
+    });
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if(submitBtn.disabled) return;
+    document.getElementById('formBody').classList.add('hide');
+    document.getElementById('successBox').classList.add('show');
+  });
+</script>
+
+</body>
+</html>

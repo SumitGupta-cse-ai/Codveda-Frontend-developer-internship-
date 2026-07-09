@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nimbus Notes — SPA (React)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- React + ReactDOM + Babel via CDN so this runs with zero build step -->
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  :root{
+    --bg:#10151b; --surface:#171e26; --border:#262f3a; --text:#e8edf2; --muted:#8a97a6;
+    --teal:#2dd8c9; --lime:#8ee000;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; }
+  h1,h2,.brand{ font-family:'Space Grotesk',sans-serif; }
+  a{ color:inherit; text-decoration:none; }
+  .wrap{ max-width: 880px; margin:0 auto; padding: 0 24px; }
+  nav{ display:flex; align-items:center; justify-content:space-between; padding:20px 0; border-bottom:1px solid var(--border); }
+  .brand{ font-weight:700; font-size:1.15rem; }
+  .brand span{ color:var(--teal); }
+  .tabs{ display:flex; gap:8px; }
+  .tab-btn{
+    background:none; border:1px solid var(--border); color:var(--muted); padding:8px 18px; border-radius:8px;
+    font-family:inherit; font-size:.9rem; font-weight:600; cursor:pointer; transition:.15s;
+  }
+  .tab-btn.active{ background:var(--teal); color:#0a1210; border-color:var(--teal); }
+  .tab-btn:not(.active):hover{ border-color:var(--teal); color:var(--text); }
+  main{ padding: 56px 0; min-height: 50vh; animation: fadeIn .25s ease; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+  h1{ font-size: 2rem; margin-bottom: 14px; }
+  .lead{ color:var(--muted); max-width: 60ch; margin-bottom: 30px; }
+  .stat-row{ display:flex; gap:16px; flex-wrap:wrap; margin-top: 20px; }
+  .stat{ background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 22px; min-width:140px; }
+  .stat b{ display:block; font-family:'Space Grotesk',sans-serif; font-size:1.6rem; color:var(--teal); }
+  .stat span{ color:var(--muted); font-size:.82rem; }
+  form{ max-width: 420px; margin-top: 20px; }
+  label{ display:block; font-size:.85rem; color:var(--muted); margin-bottom:6px; }
+  input, textarea{
+    width:100%; background:#0f1419; border:1px solid var(--border); border-radius:9px; color:var(--text);
+    padding: 11px 13px; font-family:inherit; font-size:.92rem; margin-bottom:16px;
+  }
+  textarea{ resize:vertical; min-height:90px; }
+  button.submit{
+    background:var(--teal); color:#0a1210; border:none; padding:12px 24px; border-radius:9px;
+    font-weight:700; cursor:pointer; font-family:inherit;
+  }
+  .sent-msg{ color: var(--lime); font-size:.88rem; margin-top:12px; }
+  footer{ border-top:1px solid var(--border); padding:24px 0; color:var(--muted); font-size:.85rem; text-align:center; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, createContext, useContext } = React;
+
+// Shared app-wide state via Context, so it persists across "page" switches
+// (this is the SPA equivalent of a global store / Vuex / Redux for this small demo).
+const AppContext = createContext();
+
+function useVisitCounter(page){
+  const { visits, setVisits } = useContext(AppContext);
+  React.useEffect(() => {
+    setVisits(v => ({ ...v, [page]: (v[page] || 0) + 1 }));
+    // eslint-disable-next-line
+  }, []);
+  return visits[page] || 0;
+}
+
+function Home(){
+  const count = useVisitCounter('home');
+  const { visits } = useContext(AppContext);
+  const total = Object.values(visits).reduce((a,b)=>a+b, 0);
+  return (
+    <div>
+      <h1>Welcome to Nimbus Notes</h1>
+      <p className="lead">A single page application built with React. Switching tabs updates the URL hash and re-renders instantly — no full page reload.</p>
+      <div className="stat-row">
+        <div className="stat"><b>{count}</b><span>Home visits this session</span></div>
+        <div className="stat"><b>{total}</b><span>Total page views this session</span></div>
+      </div>
+    </div>
+  );
+}
+
+function About(){
+  useVisitCounter('about');
+  return (
+    <div>
+      <h1>About Nimbus</h1>
+      <p className="lead">Nimbus Notes started as a weekend project to solve a simple problem: good ideas get lost in messy note apps. Today it's used by teams who want capture to be instant and search to be smart.</p>
+      <p className="lead">This page, the Home tab, and the Contact form below all live in one HTML document — React swaps what's rendered based on the URL hash, giving you SPA-style navigation.</p>
+    </div>
+  );
+}
+
+function Contact(){
+  useVisitCounter('contact');
+  const [form, setForm] = useState({ name:'', message:'' });
+  const [sent, setSent] = useState(false);
+
+  function handleSubmit(e){
+    e.preventDefault();
+    setSent(true);
+  }
+
+  return (
+    <div>
+      <h1>Get in touch</h1>
+      <p className="lead">Questions, feedback, or partnership ideas — send them over.</p>
+      {!sent ? (
+        <form onSubmit={handleSubmit}>
+          <label htmlFor="cname">Your name</label>
+          <input id="cname" value={form.name} onChange={e => setForm({...form, name: e.target.value})} required />
+          <label htmlFor="cmsg">Message</label>
+          <textarea id="cmsg" value={form.message} onChange={e => setForm({...form, message: e.target.value})} required />
+          <button className="submit" type="submit">Send message</button>
+        </form>
+      ) : (
+        <p className="sent-msg">✓ Thanks {form.name || 'there'} — your message has been received.</p>
+      )}
+    </div>
+  );
+}
+
+const ROUTES = {
+  home: { label: 'Home', component: Home },
+  about: { label: 'About', component: About },
+  contact: { label: 'Contact', component: Contact },
+};
+
+function getRouteFromHash(){
+  const hash = window.location.hash.replace('#/', '') || 'home';
+  return ROUTES[hash] ? hash : 'home';
+}
+
+function App(){
+  const [route, setRoute] = useState(getRouteFromHash());
+  const [visits, setVisits] = useState({});
+
+  React.useEffect(() => {
+    const onHashChange = () => setRoute(getRouteFromHash());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  function navigate(key){
+    window.location.hash = '/' + key;
+    setRoute(key);
+  }
+
+  const ActivePage = ROUTES[route].component;
+
+  return (
+    <AppContext.Provider value={{ visits, setVisits }}>
+      <nav className="wrap">
+        <div className="brand">nimbus<span>notes</span></div>
+        <div className="tabs">
+          {Object.keys(ROUTES).map(key => (
+            <button
+              key={key}
+              className={'tab-btn' + (route === key ? ' active' : '')}
+              onClick={() => navigate(key)}
+            >
+              {ROUTES[key].label}
+            </button>
+          ))}
+        </div>
+      </nav>
+      <main className="wrap">
+        <ActivePage key={route} />
+      </main>
+      <footer>Built for the Codveda Frontend Internship — Level 2, Task 1 (SPA)</footer>
+    </AppContext.Provider>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

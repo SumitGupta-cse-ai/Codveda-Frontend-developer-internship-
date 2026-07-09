@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Counter App — DOM Manipulation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#10151b; --surface:#171e26; --border:#262f3a; --text:#e8edf2; --muted:#8a97a6;
+    --teal:#2dd8c9; --lime:#8ee000; --red:#ff6b6b;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{
+    background: var(--bg); color: var(--text); font-family:'Inter',sans-serif;
+    min-height:100vh; display:flex; align-items:center; justify-content:center;
+  }
+  .card{
+    background: var(--surface); border:1px solid var(--border); border-radius:20px;
+    padding: 44px 40px; text-align:center; width: 320px;
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,.6);
+  }
+  h1{ font-family:'Space Grotesk',sans-serif; font-size:1.1rem; color:var(--muted); font-weight:600;
+      text-transform:uppercase; letter-spacing:.1em; margin-bottom: 24px; }
+  .count{
+    font-family:'Space Grotesk',sans-serif; font-size: 4.5rem; font-weight:700;
+    margin-bottom: 6px; transition: color .2s;
+  }
+  .count.zero{ color: var(--muted); }
+  .count.positive{ color: var(--teal); }
+  .hint{ color: var(--muted); font-size:.8rem; margin-bottom: 30px; min-height: 16px; }
+  .controls{ display:flex; gap: 12px; }
+  button{
+    flex:1; border:none; border-radius:12px; padding: 16px 0; font-size:1.4rem; font-weight:700;
+    cursor:pointer; transition: transform .12s, opacity .15s; font-family:'Space Grotesk',sans-serif;
+  }
+  button:active{ transform: scale(0.94); }
+  .btn-dec{ background:#241a1a; color: var(--red); }
+  .btn-reset{ background:#1c2229; color: var(--muted); font-size:.85rem; font-weight:600; }
+  .btn-inc{ background: rgba(45,216,201,.15); color: var(--teal); }
+  button:disabled{ opacity:.35; cursor:not-allowed; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Counter</h1>
+  <div class="count zero" id="countDisplay">0</div>
+  <div class="hint" id="hint">&nbsp;</div>
+  <div class="controls">
+    <button class="btn-dec" id="decBtn" aria-label="Decrement">−</button>
+    <button class="btn-reset" id="resetBtn" aria-label="Reset">Reset</button>
+    <button class="btn-inc" id="incBtn" aria-label="Increment">+</button>
+  </div>
+</div>
+
+<script>
+  // Basic DOM manipulation: state lives in a plain JS variable,
+  // and we manually update the DOM whenever it changes.
+  let count = 0;
+  const MIN = 0; // counter should not go below zero
+
+  const countDisplay = document.getElementById('countDisplay');
+  const hint = document.getElementById('hint');
+  const decBtn = document.getElementById('decBtn');
+  const incBtn = document.getElementById('incBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  function render(){
+    countDisplay.textContent = count;
+    countDisplay.className = 'count ' + (count === 0 ? 'zero' : 'positive');
+    decBtn.disabled = count <= MIN;
+    hint.textContent = count === MIN ? "Can't go below zero" : '';
+  }
+
+  incBtn.addEventListener('click', () => {
+    count++;
+    render();
+  });
+
+  decBtn.addEventListener('click', () => {
+    if(count > MIN){
+      count--;
+      render();
+    }
+  });
+
+  resetBtn.addEventListener('click', () => {
+    count = 0;
+    render();
+  });
+
+  render(); // initial paint
+</script>
+
+</body>
+</html>

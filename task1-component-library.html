@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nimbus UI — Component Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#10151b; --surface:#171e26; --surface-2:#1e2732; --border:#262f3a; --text:#e8edf2; --muted:#8a97a6;
+    --teal:#2dd8c9; --lime:#8ee000; --red:#ff6b6b;
+  }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:var(--bg); color:var(--text); font-family:'Inter',sans-serif; }
+  h1,h2,h3{ font-family:'Space Grotesk',sans-serif; }
+  code, .mono{ font-family:'JetBrains Mono', monospace; }
+  .wrap{ max-width: 980px; margin:0 auto; padding: 48px 24px 80px; }
+  header p.sub{ color:var(--muted); margin-top:8px; max-width:60ch; }
+  .doc-section{ margin-top: 56px; }
+  .doc-section h2{ font-size:1.3rem; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:22px; display:flex; align-items:center; gap:10px; }
+  .doc-section h2 .tag{ font-size:.7rem; background:rgba(45,216,201,.15); color:var(--teal); padding:3px 9px; border-radius:20px; font-family:'JetBrains Mono',monospace; }
+  .demo-box{
+    background: var(--surface); border:1px solid var(--border); border-radius:14px; padding:28px;
+    display:flex; flex-wrap:wrap; gap:14px; align-items:center;
+  }
+  .code-box{
+    background:#0d1115; border:1px solid var(--border); border-top:none; border-radius:0 0 10px 10px;
+    padding:16px 20px; font-size:.82rem; color:#9db4c0; overflow-x:auto;
+  }
+  .demo-wrap{ border-radius: 10px 10px 0 0; overflow:hidden; }
+
+  /* --- Nimbus UI component styles --- */
+  .n-btn{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:.92rem; padding:10px 20px; border-radius:9px;
+    border:1px solid transparent; cursor:pointer; transition: transform .12s, box-shadow .12s, opacity .15s;
+  }
+  .n-btn:active{ transform: scale(.97); }
+  .n-btn:focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
+  .n-btn-primary{ background:var(--teal); color:#0a1210; }
+  .n-btn-primary:hover{ box-shadow: 0 8px 20px -8px rgba(45,216,201,.5); }
+  .n-btn-secondary{ background:var(--surface-2); color:var(--text); border-color:var(--border); }
+  .n-btn-secondary:hover{ border-color:var(--teal); }
+  .n-btn-danger{ background:rgba(255,107,107,.14); color:var(--red); }
+  .n-btn:disabled{ opacity:.4; cursor:not-allowed; }
+
+  .n-card{
+    background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:20px; width:220px;
+  }
+  .n-card h4{ margin:0 0 6px; font-size:1rem; }
+  .n-card p{ margin:0; color:var(--muted); font-size:.85rem; }
+
+  .n-input{ display:flex; flex-direction:column; gap:6px; width:220px; }
+  .n-input label{ font-size:.8rem; color:var(--muted); }
+  .n-input input{
+    background:#0f1419; border:1px solid var(--border); border-radius:8px; padding:10px 12px; color:var(--text);
+    font-family:inherit; font-size:.9rem;
+  }
+  .n-input input:focus{ outline:none; border-color:var(--teal); box-shadow:0 0 0 3px rgba(45,216,201,.15); }
+
+  .n-badge{ font-size:.72rem; font-weight:600; padding:4px 10px; border-radius:20px; }
+  .n-badge-success{ background:rgba(142,224,0,.15); color:var(--lime); }
+  .n-badge-warn{ background:rgba(254,188,46,.15); color:#febc2e; }
+  .n-badge-danger{ background:rgba(255,107,107,.15); color:var(--red); }
+
+  .n-toggle{ position:relative; width:44px; height:24px; }
+  .n-toggle input{ opacity:0; width:0; height:0; }
+  .n-toggle .track{
+    position:absolute; inset:0; background:var(--border); border-radius:20px; cursor:pointer; transition:.2s;
+  }
+  .n-toggle .track::before{
+    content:""; position:absolute; width:18px; height:18px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s;
+  }
+  .n-toggle input:checked + .track{ background:var(--teal); }
+  .n-toggle input:checked + .track::before{ transform: translateX(20px); }
+  .n-toggle input:focus-visible + .track{ outline:2px solid var(--teal); outline-offset:2px; }
+
+  /* Modal */
+  .n-modal-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.6); display:none; align-items:center; justify-content:center; z-index:100;
+  }
+  .n-modal-overlay.open{ display:flex; }
+  .n-modal{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:28px; width:320px;
+  }
+  .n-modal h3{ margin:0 0 10px; }
+  .n-modal p{ color:var(--muted); font-size:.9rem; margin-bottom:20px; }
+  .n-modal-actions{ display:flex; gap:10px; justify-content:flex-end; }
+
+  .props-table{ width:100%; border-collapse:collapse; margin-top:14px; font-size:.85rem; }
+  .props-table th, .props-table td{ border-bottom:1px solid var(--border); text-align:left; padding:8px 10px; }
+  .props-table th{ color:var(--muted); font-weight:600; font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; }
+  .props-table td code{ color:var(--teal); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="n-badge n-badge-success">v0.1.0</span>
+    <h1 style="margin-top:14px;">Nimbus UI</h1>
+    <p class="sub">A small, accessible component library built for Nimbus Notes. Every component below is framework-agnostic HTML/CSS/JS, documented like a Storybook entry, and ready to be split into an npm package (<code>@nimbus/ui</code>).</p>
+  </header>
+
+  <!-- BUTTON -->
+  <section class="doc-section">
+    <h2>Button <span class="tag">interactive</span></h2>
+    <div class="demo-wrap">
+      <div class="demo-box">
+        <button class="n-btn n-btn-primary">Primary action</button>
+        <button class="n-btn n-btn-secondary">Secondary</button>
+        <button class="n-btn n-btn-danger">Delete</button>
+        <button class="n-btn n-btn-primary" disabled>Disabled</button>
+      </div>
+      <div class="code-box">&lt;button class="n-btn n-btn-primary"&gt;Primary action&lt;/button&gt;</div>
+    </div>
+    <table class="props-table">
+      <thead><tr><th>Variant class</th><th>Use case</th></tr></thead>
+      <tbody>
+        <tr><td><code>n-btn-primary</code></td><td>The single main action on a screen.</td></tr>
+        <tr><td><code>n-btn-secondary</code></td><td>Alternative or cancel actions.</td></tr>
+        <tr><td><code>n-btn-danger</code></td><td>Destructive actions like delete.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- CARD -->
+  <section class="doc-section">
+    <h2>Card <span class="tag">layout</span></h2>
+    <div class="demo-wrap">
+      <div class="demo-box">
+        <div class="n-card"><h4>Fast capture</h4><p>Jot a note in under a second, from anywhere.</p></div>
+        <div class="n-card"><h4>Smart search</h4><p>Find notes by meaning, not just keywords.</p></div>
+      </div>
+      <div class="code-box">&lt;div class="n-card"&gt;&lt;h4&gt;Title&lt;/h4&gt;&lt;p&gt;Description&lt;/p&gt;&lt;/div&gt;</div>
+    </div>
+  </section>
+
+  <!-- INPUT -->
+  <section class="doc-section">
+    <h2>Input <span class="tag">form</span></h2>
+    <div class="demo-wrap">
+      <div class="demo-box">
+        <div class="n-input">
+          <label for="demoInput">Email address</label>
+          <input id="demoInput" type="email" placeholder="you@example.com" aria-describedby="demoInputHint">
+        </div>
+      </div>
+      <div class="code-box">&lt;label for="email"&gt;Email address&lt;/label&gt;
+&lt;input id="email" type="email" aria-describedby="hint"&gt;</div>
+    </div>
+    <p class="sub" id="demoInputHint" style="margin-top:10px; font-size:.82rem;">Every input is paired with a visible &lt;label&gt; and an <code>aria-describedby</code> hook for validation messages, so screen readers announce both the field's purpose and its current state.</p>
+  </section>
+
+  <!-- BADGE -->
+  <section class="doc-section">
+    <h2>Badge <span class="tag">status</span></h2>
+    <div class="demo-wrap">
+      <div class="demo-box">
+        <span class="n-badge n-badge-success">Synced</span>
+        <span class="n-badge n-badge-warn">Syncing…</span>
+        <span class="n-badge n-badge-danger">Offline</span>
+      </div>
+      <div class="code-box">&lt;span class="n-badge n-badge-success"&gt;Synced&lt;/span&gt;</div>
+    </div>
+  </section>
+
+  <!-- TOGGLE -->
+  <section class="doc-section">
+    <h2>Toggle <span class="tag">interactive</span></h2>
+    <div class="demo-wrap">
+      <div class="demo-box">
+        <label class="n-toggle">
+          <input type="checkbox" id="demoToggle" role="switch" aria-checked="false" aria-label="Enable dark mode">
+          <span class="track"></span>
+        </label>
+        <span class="sub" style="font-size:.85rem;">Dark mode</span>
+      </div>
+      <div class="code-box">&lt;input type="checkbox" role="switch" aria-checked="false" aria-label="Enable dark mode"&gt;</div>
+    </div>
+  </section>
+
+  <!-- MODAL -->
+  <section class="doc-section">
+    <h2>Modal <span class="tag">overlay</span></h2>
+    <div class="demo-wrap">
+      <div class="demo-box">
+        <button class="n-btn n-btn-primary" id="openModalBtn">Open modal</button>
+      </div>
+      <div class="code-box">&lt;div role="dialog" aria-modal="true" aria-labelledby="modalTitle"&gt;...&lt;/div&gt;</div>
+    </div>
+  </section>
+
+  <footer style="margin-top:60px; color:var(--muted); font-size:.85rem; border-top:1px solid var(--border); padding-top:20px;">
+    Nimbus UI — built for the Codveda Frontend Internship, Level 3 Task 1. Each component here documents its markup and its single accessibility contract, the same pattern a Storybook <code>.mdx</code> file would follow before publishing to npm.
+  </footer>
+</div>
+
+<div class="n-modal-overlay" id="modalOverlay">
+  <div class="n-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">Delete this note?</h3>
+    <p>This action can't be undone. The note will be permanently removed from all your synced devices.</p>
+    <div class="n-modal-actions">
+      <button class="n-btn n-btn-secondary" id="modalCancel">Cancel</button>
+      <button class="n-btn n-btn-danger" id="modalConfirm">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Toggle: keep aria-checked in sync with actual state
+  const toggle = document.getElementById('demoToggle');
+  toggle.addEventListener('change', () => {
+    toggle.setAttribute('aria-checked', toggle.checked ? 'true' : 'false');
+  });
+
+  // Modal open/close + focus handling + Escape key support
+  const overlay = document.getElementById('modalOverlay');
+  const openBtn = document.getElementById('openModalBtn');
+  const cancelBtn = document.getElementById('modalCancel');
+  const confirmBtn = document.getElementById('modalConfirm');
+
+  function openModal(){
+    overlay.classList.add('open');
+    cancelBtn.focus();
+  }
+  function closeModal(){
+    overlay.classList.remove('open');
+    openBtn.focus();
+  }
+  openBtn.addEventListener('click', openModal);
+  cancelBtn.addEventListener('click', closeModal);
+  confirmBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e) => { if(e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && overlay.classList.contains('open')) closeModal();
+  });
+</script>
+</body>
+</html>
